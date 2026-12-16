@@ -103,7 +103,7 @@ public sealed class SharedProxy : IAsyncDisposable
                 TransportMode = HttpTransportMode.StreamableHttp,
                 AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + _token },
                 ConnectionTimeout = TimeSpan.FromSeconds(5),
-            });
+            }, new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, null, ownsHttpClient: true); // tool calls (wait, shell) can run longer than HttpClient's 100 s default
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(10));
             var options = new McpClientOptions { ClientInfo = new Implementation { Name = "winmcp-stdio-proxy", Version = ServerHost.Version } };
