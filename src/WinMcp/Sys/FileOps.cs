@@ -43,8 +43,16 @@ public static class FileOps
         var p = Full(path);
         Directory.CreateDirectory(Path.GetDirectoryName(p)!);
         bool existed = File.Exists(p);
-        if (append) File.AppendAllText(p, content, new UTF8Encoding(false)); else File.WriteAllText(p, content, new UTF8Encoding(false));
+        if (append) File.AppendAllText(p, content, existed ? ExistingEncoding(p) : new UTF8Encoding(false)); else File.WriteAllText(p, content, new UTF8Encoding(false));
         return $"{(append ? "appended to" : existed ? "overwrote" : "created")} {p} ({Size(new FileInfo(p).Length)})";
+    }
+
+    /// <summary>Encoding of an existing file from its byte-order mark (UTF-8 when there is none).</summary>
+    private static Encoding ExistingEncoding(string p)
+    {
+        using var r = new StreamReader(p, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
+        r.Peek();
+        return r.CurrentEncoding;
     }
 
     public static string Copy(string src, string dst, bool overwrite)
@@ -52,6 +60,8 @@ public static class FileOps
         var s = Full(src); var d = Full(dst);
         if (Directory.Exists(d) && File.Exists(s)) d = Path.Combine(d, Path.GetFileName(s));
         if (File.Exists(s)) { Directory.CreateDirectory(Path.GetDirectoryName(d)!); File.Copy(s, d, overwrite); return $"copied {s} → {d}"; }
+        if (Directory.Exists(s) && (d + "\\").StartsWith(s.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
+            throw new ToolError(ErrorCodes.InvalidArgument, $"Cannot copy folder {s} into itself ({d}).");
         if (Directory.Exists(s)) { int n = CopyDir(s, d, overwrite); return $"copied folder {s} → {d} ({n} files)"; }
         throw new ToolError(ErrorCodes.NotFound, $"Not found: {s}");
     }
