@@ -25,6 +25,7 @@ public static class R
         try
         {
             EmergencyStop.ThrowIfStopped();
+            Confirm.ThrowIfPending();
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, EmergencyStop.Token);
             var r = await fn(linked.Token).ConfigureAwait(false);
             Log.Info($"{tool} ok {sw.ElapsedMilliseconds}ms");
