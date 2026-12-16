@@ -32,6 +32,20 @@ public static class ServerHost
         ["vision"] = new[] { "screenshot", "ocr" },
     };
 
+    /// <summary>Session-local marker of a running HTTP server, so stdio launches only hand the token to a server started in this logon session.</summary>
+    private static string MarkerName(int port) => $@"Local\WinMcp.Http.{port}";
+
+    public static bool OwnHttpServerRunning(int port)
+    {
+        try
+        {
+            if (!EventWaitHandle.TryOpenExisting(MarkerName(port), out var h)) return false;
+            h.Dispose();
+            return true;
+        }
+        catch (UnauthorizedAccessException) { return true; } // created by an elevated server in this session
+    }
+
     public static HashSet<string> ExpandExclusions(IEnumerable<string> exclude)
     {
         var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -116,6 +130,7 @@ public static class ServerHost
             await next();
         });
         app.MapMcp("/mcp");
+        using var marker = new EventWaitHandle(false, EventResetMode.ManualReset, MarkerName(opts.Port));
         Log.Info($"winmcp {Version} HTTP server on http://{host}:{opts.Port}/mcp ({tools.Count} tools)");
         Console.Error.WriteLine($"winmcp {Version} listening on http://{host}:{opts.Port}/mcp (bearer token in {Paths.ConfigFile}); logs: {Log.CurrentFile}");
         await app.RunAsync();

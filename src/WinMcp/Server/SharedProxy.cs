@@ -28,7 +28,7 @@ public sealed class SharedProxy : IAsyncDisposable
     public static async Task<SharedProxy?> TryConnectAsync(Options opts)
     {
         var token = opts.Token ?? Environment.GetEnvironmentVariable("WINMCP_TOKEN");
-        if (string.IsNullOrWhiteSpace(token)) return null;
+        if (string.IsNullOrWhiteSpace(token) || !ServerHost.OwnHttpServerRunning(opts.Port)) return null;
         try
         {
             using var tcp = new TcpClient();
