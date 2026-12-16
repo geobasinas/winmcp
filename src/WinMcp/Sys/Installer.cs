@@ -24,8 +24,22 @@ public static class Installer
             var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
             psi.ArgumentList.Add("install");
             foreach (var a in args) psi.ArgumentList.Add(a);
+            psi.ArgumentList.Add("--requested-by");
+            psi.ArgumentList.Add(WindowsIdentity.GetCurrent().User!.Value);
             try { using var p = Process.Start(psi); p?.WaitForExit(); return p?.ExitCode ?? 1; }
             catch (Exception e) { Console.Error.WriteLine("Elevation cancelled: " + e.Message); return 1; }
+        }
+
+        int rb = Array.IndexOf(args, "--requested-by");
+        if (rb >= 0)
+        {
+            // UAC with another account's credentials elevates as that account; its task would never start for this user.
+            if (rb + 1 >= args.Length || args[rb + 1] != WindowsIdentity.GetCurrent().User!.Value)
+            {
+                Console.Error.WriteLine("--elevated must be run from an administrator account: the UAC prompt was answered with a different account, so the task would not start at your logon. Nothing was installed.");
+                return 1;
+            }
+            args = args.Where((_, i) => i != rb && i != rb + 1).ToArray();
         }
 
         var src = Environment.ProcessPath ?? throw new InvalidOperationException("unknown exe path");
