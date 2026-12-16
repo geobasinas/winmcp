@@ -22,14 +22,17 @@ public static class Installer
         {
             Console.Error.WriteLine("--elevated needs an administrator prompt. Restarting elevated (accept the UAC prompt)...");
             var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
+            psi.ArgumentList.Add("install");
             foreach (var a in args) psi.ArgumentList.Add(a);
             try { using var p = Process.Start(psi); p?.WaitForExit(); return p?.ExitCode ?? 1; }
             catch (Exception e) { Console.Error.WriteLine("Elevation cancelled: " + e.Message); return 1; }
         }
 
         var src = Environment.ProcessPath ?? throw new InvalidOperationException("unknown exe path");
-        Directory.CreateDirectory(Paths.InstallDir);
-        var dst = Path.Combine(Paths.InstallDir, "winmcp.exe");
+        // An elevated task must not run an exe that non-elevated processes can replace.
+        var installDir = elevated ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WinMcp") : Paths.InstallDir;
+        Directory.CreateDirectory(installDir);
+        var dst = Path.Combine(installDir, "winmcp.exe");
         if (!string.Equals(Path.GetFullPath(src), Path.GetFullPath(dst), StringComparison.OrdinalIgnoreCase))
         {
             StopTask();
