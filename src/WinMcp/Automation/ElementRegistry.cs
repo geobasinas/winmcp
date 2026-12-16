@@ -40,7 +40,7 @@ public sealed class ElementRegistry
             long now = ++_clock;
             string name = displayName ?? Text.Clean(n.Name);
             if (n.Key != null && _byKey.TryGetValue(n.Key, out var existingId) && _byId.TryGetValue(existingId, out var rec)
-                && rec.ControlType == n.ControlType)
+                && rec.ControlType == n.ControlType && rec.Name == name)
             {
                 rec.Native = n.Native ?? rec.Native;
                 rec.Name = name;

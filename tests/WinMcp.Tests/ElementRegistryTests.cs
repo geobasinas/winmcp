@@ -17,6 +17,18 @@ public class ElementRegistryTests
     }
 
     [Fact]
+    public void Recycled_element_with_a_new_name_gets_a_new_id()
+    {
+        var reg = new ElementRegistry();
+        var row = Button("Alpha");
+        var id1 = reg.Register(row, 1).Id;
+        var recycled = new RawNode { ControlType = ControlTypes.Button, Name = "Beta", Key = row.Key };
+        var rec2 = reg.Register(recycled, 1);
+        Assert.NotEqual(id1, rec2.Id);
+        Assert.Equal("Alpha", reg.Get(id1).Name);
+    }
+
+    [Fact]
     public void Ids_are_short_sequential_numbers()
     {
         var reg = new ElementRegistry();

@@ -200,7 +200,7 @@ public sealed class Snapshotter
     {
         foreach (var n in compact.All())
         {
-            var rec = Registry.Register(n.Src, top, n.Name);
+            var rec = Registry.Register(n.Src, top);
             n.Id = rec.Id;
         }
     }
