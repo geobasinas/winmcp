@@ -12,7 +12,7 @@ A native Windows MCP server that lets AI agents (Claude Code, Codex CLI, Gemini 
 ```powershell
 dotnet publish src/WinMcp -c Release -r win-x64 -o publish   # -> publish\winmcp.exe (~59 MB)
 publish\winmcp.exe install            # copy to %LOCALAPPDATA%\Programs\WinMcp, start HTTP server at logon
-publish\winmcp.exe install --elevated # same, but with highest privileges (can automate admin windows)
+publish\winmcp.exe install --elevated # same, but installed under %ProgramFiles%\WinMcp and run with highest privileges (can automate admin windows)
 winmcp.exe config                     # print client snippets + bearer token again
 winmcp.exe uninstall                  # remove the logon task
 ```
