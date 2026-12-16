@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>WinMcp Electron Fixture</title>
+<style>body{font-family:Segoe UI,sans-serif;margin:20px} li{cursor:pointer;padding:4px} li[aria-selected=true]{background:#cde}</style></head>
+<body>
+<h1>Electron fixture</h1>
+<label>Task <input id="task" placeholder="New task"></label>
+<button id="add" onclick="add()">Add task</button>
+<label><input type="checkbox" id="done"> Mark as done</label>
+<ul id="list" role="listbox" aria-label="Tasks" aria-multiselectable="true">
+  <li role="option" aria-selected="false">Alpha</li>
+  <li role="option" aria-selected="false">Beta</li>
+  <li role="option" aria-selected="false">Gamma</li>
+</ul>
+<div id="status" role="status">Ready</div>
+<script>
+function add(){const v=document.getElementById('task').value; if(!v) return; const li=document.createElement('li'); li.setAttribute('role','option'); li.setAttribute('aria-selected','false'); li.textContent=v; hook(li); document.getElementById('list').appendChild(li); document.getElementById('status').textContent='Added '+v;}
+function hook(li){li.addEventListener('click',()=>{li.setAttribute('aria-selected', li.getAttribute('aria-selected')==='true'?'false':'true'); document.getElementById('status').textContent='Selected: '+[...document.querySelectorAll('li[aria-selected=true]')].map(x=>x.textContent).join(',');});}
+document.querySelectorAll('li').forEach(hook);
+</script>
+</body></html>
