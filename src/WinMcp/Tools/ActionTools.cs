@@ -175,6 +175,9 @@ public static class ActionTools
                 (tx, ty) = ElementActions.PointOf(tt);
                 to = tt.Desc;
                 Integrity.EnsureCanControl(tt.Top);
+                var cover = R.WindowAt(tx, ty);
+                if (cover != tt.Top)
+                    throw new ToolError(ErrorCodes.Failed, $"The drop target {to} at {tx},{ty} is covered by {Text.Quote(Win32.GetWindowTitle(cover))}; nothing was dragged. Arrange the windows so both ends are visible.");
             }
             else { (tx, ty) = R.Point(to_x, to_y, "to_x and to_y"); to = $"{tx},{ty}"; Integrity.EnsureCanControl(R.WindowAt(tx, ty)); }
             Highlighter.FlashPoint(sx, sy);
