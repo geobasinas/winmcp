@@ -14,6 +14,10 @@ public static class R
 {
     public static Options Opt { get; set; } = new();
 
+    /// <summary>Tools that drive the one mouse/keyboard/foreground; with several agents connected they take turns.</summary>
+    private static readonly HashSet<string> Acting = new(StringComparer.OrdinalIgnoreCase) { "click", "type", "scroll", "move", "shortcut", "select", "fill", "app", "ocr" };
+    private static readonly SemaphoreSlim Turn = new(1, 1);
+
     public const string WinDesc = "Target window: title or process-name substring, handle \"0x1A2B\", \"pid:1234\"; omit for the foreground window";
 
     public static CallToolResult Ok(string s) => new() { Content = [new TextContentBlock { Text = s }] };
@@ -27,7 +31,11 @@ public static class R
             EmergencyStop.ThrowIfStopped();
             Confirm.ThrowIfPending();
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, EmergencyStop.Token);
-            var r = await fn(linked.Token).ConfigureAwait(false);
+            bool turn = Acting.Contains(tool);
+            if (turn) await Turn.WaitAsync(linked.Token).ConfigureAwait(false);
+            CallToolResult r;
+            try { r = await fn(linked.Token).ConfigureAwait(false); }
+            finally { if (turn) Turn.Release(); }
             Log.Info($"{tool} ok {sw.ElapsedMilliseconds}ms");
             return r;
         }
