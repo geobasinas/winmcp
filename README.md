@@ -21,6 +21,16 @@ winmcp.exe uninstall                  # remove the logon task
 
 For stdio clients nothing needs to run in the background: the client starts `winmcp.exe` itself.
 
+### Several agents at once
+
+If the logon task's HTTP server is running, a `winmcp.exe` started by a stdio client hands off to it: it only relays messages and does not touch the desktop itself. So however the agents are configured, one process drives the desktop:
+
+- One stop hotkey stops every agent.
+- Actions that use the mouse, keyboard or foreground (`click`, `type`, `scroll`, `move`, `shortcut`, `select`, `fill`, `app`, `ocr`) take turns: one finishes before the next starts. Reads such as `screenshot` or `displays` still run in parallel.
+- The server's settings (exclusions, confirmation, highlight) apply. A stdio client's own `--exclude-tools` hides those tools on top.
+
+The handoff uses the port and token from the config file (`--port`, `--token` or `WINMCP_TOKEN` override them). Pass `--standalone` to always run a separate local server. If the shared server stops, calls return `SHARED_SERVER_UNAVAILABLE`; if it restarts, the relay reconnects by itself.
+
 ### Client configuration
 
 Replace the path if you did not use `install`, and `<TOKEN>` with the token printed by `winmcp config`.
@@ -61,7 +71,8 @@ winmcp diag ocr <window|x,y,w,h>   OCR at several scales (troubleshooting)
 | Option | Config key | Default | Meaning |
 |---|---|---|---|
 | `--http` / `--stdio` | `transport` | stdio | Transport |
-| `--port N` | `port` | 8765 | HTTP port |
+| `--port N` | `port` | 8765 | HTTP port (also where a stdio launch looks for a shared server) |
+| `--standalone` | `standalone` | false | stdio: never hand off to a running HTTP server |
 | `--bind ADDR` | `bind` | 127.0.0.1 | HTTP bind address; a non-loopback address is refused unless `--allow-remote` |
 | `--allow-remote` | (flag only) | off | Allow binding to a non-loopback address |
 | `--token T` | `token` | random, saved on first HTTP start | Bearer token (also `WINMCP_TOKEN` env var) |

@@ -34,7 +34,7 @@ public sealed class ServerFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Client = await Connect(Exe, "--no-highlight", "--log-file", Path.Combine(RepoRoot, "TestResults", "winmcp-integration.log"), "--verbose");
+        Client = await Connect(Exe, "--standalone", "--no-highlight", "--log-file", Path.Combine(RepoRoot, "TestResults", "winmcp-integration.log"), "--verbose");
     }
 
     public static async Task<McpClient> Connect(string exe, params string[] args)

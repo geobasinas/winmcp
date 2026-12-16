@@ -32,6 +32,7 @@ public static class Program
           --confirm-destructive            ask before close/delete/kill/shell/registry writes
           --no-highlight  --stop-hotkey ctrl+alt+shift+s  --max-nodes N
           --log-file PATH  --verbose
+          --standalone    in stdio mode, do not hand off to a running WinMcp HTTP server
         config file: %APPDATA%\WinMcp\config.json (same names in snake_case)
         """;
 
@@ -69,6 +70,12 @@ public static class Program
         Log.Info($"winmcp {ServerHost.Version} starting: transport={opts.Transport} pid={Environment.ProcessId} integrity={Integrity.Describe(Integrity.OfProcess((uint)Environment.ProcessId) ?? 0)}");
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("unhandled", e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Log.Debug("unobserved: " + e.Exception.Message); e.SetObserved(); };
+
+        if (!opts.Transport.Equals("http", StringComparison.OrdinalIgnoreCase) && !opts.Standalone
+            && await SharedProxy.TryConnectAsync(opts) is { } proxy)
+        {
+            await using (proxy) return await proxy.RunAsync(opts);
+        }
 
         R.Opt = opts;
         Snapshotter.Instance.DefaultMaxNodes = Math.Clamp(opts.MaxNodes, 20, 5000);

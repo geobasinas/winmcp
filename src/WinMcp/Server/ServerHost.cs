@@ -32,6 +32,13 @@ public static class ServerHost
         ["vision"] = new[] { "screenshot", "ocr" },
     };
 
+    public static HashSet<string> ExpandExclusions(IEnumerable<string> exclude)
+    {
+        var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in exclude) { if (Groups.TryGetValue(e, out var g)) s.UnionWith(g); else s.Add(e); }
+        return s;
+    }
+
     public static List<McpServerTool> CreateTools(IEnumerable<string> exclude)
     {
         var all = new List<(string Name, MethodInfo M)>();

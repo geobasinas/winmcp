@@ -23,6 +23,7 @@ public sealed class Options
     public int MaxNodes { get; set; } = 250;
     public int ScreenshotMaxSize { get; set; } = 1280;
     public int ShellTimeoutSeconds { get; set; } = 60;
+    public bool Standalone { get; set; }
 
     [JsonIgnore] public bool AllowNonLocal { get; set; }
 
@@ -76,6 +77,7 @@ public sealed class Options
                 case "--log-file": LogFile = Val(); break;
                 case "--verbose": case "-v": Verbose = true; break;
                 case "--max-nodes": MaxNodes = int.Parse(Val()); break;
+                case "--standalone": Standalone = true; break;
                 default: rest.Add(a); break;
             }
         }
