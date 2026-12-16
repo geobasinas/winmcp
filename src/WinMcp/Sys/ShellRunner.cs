@@ -23,8 +23,9 @@ public static class ShellRunner
         var sw = Stopwatch.StartNew();
         p.Start();
         p.StandardInput.Close();
-        var outTask = p.StandardOutput.ReadToEndAsync();
-        var errTask = p.StandardError.ReadToEndAsync();
+        var outSb = new StringBuilder(); var errSb = new StringBuilder();
+        var outTask = Pump(p.StandardOutput, outSb);
+        var errTask = Pump(p.StandardError, errSb);
         bool timedOut = false;
         using (var cts = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
@@ -37,12 +38,27 @@ public static class ShellRunner
                 if (!timedOut) throw;
             }
         }
-        var stdout = await outTask; var stderr = await errTask;
+        // A child that inherited the pipes can keep them open after PowerShell exits; do not wait for it forever.
+        bool pipesHeld = false;
+        try { await Task.WhenAll(outTask, errTask).WaitAsync(TimeSpan.FromSeconds(2), ct); }
+        catch (TimeoutException) { pipesHeld = true; }
+        string stdout, stderr;
+        lock (outSb) stdout = outSb.ToString();
+        lock (errSb) stderr = errSb.ToString();
         var sb = new StringBuilder();
         sb.Append(timedOut ? $"TIMED OUT after {timeoutSec}s (process killed)" : $"exit code {p.ExitCode}").Append($" in {sw.ElapsedMilliseconds} ms\n");
+        if (pipesHeld) sb.Append("(output incomplete: a background child process kept the output open)\n");
         if (stdout.Length > 0) sb.Append(Clip(stdout.TrimEnd(), maxChars)).Append('\n');
         if (stderr.Length > 0) sb.Append("stderr:\n").Append(Clip(CleanErr(stderr).TrimEnd(), Math.Max(2000, maxChars / 4))).Append('\n');
         return sb.ToString().TrimEnd();
+    }
+
+    private static async Task Pump(StreamReader r, StringBuilder sb)
+    {
+        var buf = new char[4096];
+        int n;
+        while ((n = await r.ReadAsync(buf).ConfigureAwait(false)) > 0)
+            lock (sb) sb.Append(buf, 0, n);
     }
 
     private static string CleanErr(string s) => s.Contains("#< CLIXML") ? System.Text.RegularExpressions.Regex.Replace(s, "<[^>]+>", " ").Replace("_x000D__x000A_", "\n") : s;
