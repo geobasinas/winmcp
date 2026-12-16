@@ -1,0 +1,9 @@
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.user
+.vs/
+node_modules/
+tests/fixtures/electron-app/node_modules/

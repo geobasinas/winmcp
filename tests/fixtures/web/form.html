@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>WinMcp Test Form</title>
+<style>body{font-family:Segoe UI,sans-serif;margin:24px;max-width:640px} label{display:block;margin-top:10px} #result{margin-top:16px;padding:8px;background:#eef}</style>
+</head>
+<body>
+<h1>Contact form</h1>
+<p>This page is used by the WinMcp integration tests. <a href="#about">About</a></p>
+<form id="f" onsubmit="event.preventDefault(); submitForm();">
+  <label>First name <input id="first" name="first" required></label>
+  <label>Last name <input id="last" name="last"></label>
+  <label>Email <input id="email" type="email" name="email"></label>
+  <label>Password <input id="pw" type="password" name="pw"></label>
+  <label>Country
+    <select id="country" name="country"><option>Greece</option><option>Germany</option><option>France</option><option>Italy</option></select>
+  </label>
+  <fieldset><legend>Interests</legend>
+    <label><input type="checkbox" id="music" name="music"> Music</label>
+    <label><input type="checkbox" id="sports" name="sports"> Sports</label>
+    <label><input type="checkbox" id="books" name="books"> Books</label>
+  </fieldset>
+  <fieldset><legend>Plan</legend>
+    <label><input type="radio" name="plan" id="free" value="free" checked> Free</label>
+    <label><input type="radio" name="plan" id="pro" value="pro"> Pro</label>
+  </fieldset>
+  <label>Message <textarea id="msg" name="msg" rows="3"></textarea></label>
+  <button type="submit" id="submit">Submit</button>
+  <button type="button" id="reset" onclick="document.getElementById('f').reset(); show('cleared')">Clear</button>
+</form>
+<div id="result" role="status" aria-live="polite">Not submitted</div>
+<h2 id="about">About</h2>
+<p>Γεια σου κόσμε — Greek text for OCR and Unicode typing tests.</p>
+<script>
+function show(t){document.getElementById('result').textContent=t;}
+function submitForm(){
+  const f=document.getElementById('f');
+  const interests=['music','sports','books'].filter(id=>document.getElementById(id).checked).join(',');
+  show('Submitted: '+f.first.value+' '+f.last.value+' <'+f.email.value+'> '+f.country.value+' ['+interests+'] plan='+f.plan.value+' msg='+f.msg.value);
+}
+</script>
+</body>
+</html>
